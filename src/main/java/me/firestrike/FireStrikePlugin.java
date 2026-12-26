@@ -79,33 +79,27 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
     }
 
     private void strike(Location target) {
-        int waves = getConfig().getInt("waves");
-        int perWave = getConfig().getInt("per-wave");
         double radius = getConfig().getDouble("radius");
         double height = getConfig().getDouble("height");
         double speed = getConfig().getDouble("speed");
         World world = target.getWorld();
+        Location start = target.clone().add(0, height, 0);
+        int rings = 10;
+        int perRing = 100;
 
-        new BukkitRunnable() {
-            int wave;
-
-            @Override
-            public void run() {
-                if (wave++ >= waves) { cancel(); return; }
-                ThreadLocalRandom r = ThreadLocalRandom.current();
-                for (int i = 0; i < perWave; i++) {
-                    double angle = r.nextDouble(Math.PI * 2);
-                    double dist = Math.sqrt(r.nextDouble()) * radius;
-                    Location spawn = target.clone().add(Math.cos(angle) * dist, height, Math.sin(angle) * dist);
-                    world.spawn(spawn, SmallFireball.class, f -> {
-                        f.setDirection(new Vector(0, -1, 0));
-                        f.setVelocity(new Vector(0, -speed, 0));
-                        f.setIsIncendiary(true);
-                        f.addScoreboardTag("firestrike");
-                    });
-                }
-                world.playSound(target, Sound.ITEM_FIRECHARGE_USE, 3f, 1f);
+        for (int ring = 1; ring <= rings; ring++) {
+            double dist = radius * ring / rings;
+            for (int i = 0; i < perRing; i++) {
+                double angle = Math.PI * 2 * i / perRing;
+                Vector dir = new Vector(Math.cos(angle) * dist, -height, Math.sin(angle) * dist).normalize();
+                world.spawn(start, SmallFireball.class, f -> {
+                    f.setDirection(dir);
+                    f.setVelocity(dir.clone().multiply(speed));
+                    f.setIsIncendiary(true);
+                    f.addScoreboardTag("firestrike");
+                });
             }
-        }.runTaskTimer(this, 0L, 2L);
+        }
+        world.playSound(target, Sound.ITEM_FIRECHARGE_USE, 3f, 1f);
     }
 }
