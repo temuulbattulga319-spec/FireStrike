@@ -78,7 +78,7 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
         if (!(e.getHitEntity() instanceof org.bukkit.entity.LivingEntity target)) return;
         e.setCancelled(true);
         e.getEntity().remove();
-        target.damage(35, org.bukkit.damage.DamageSource
+        target.damage(50, org.bukkit.damage.DamageSource
                 .builder(org.bukkit.damage.DamageType.ARROW).build());
     }
 
