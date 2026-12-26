@@ -36,7 +36,7 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
         if (!(sender instanceof Player p)) return true;
         ItemStack rod = new ItemStack(Material.FISHING_ROD);
         ItemMeta meta = rod.getItemMeta();
-        meta.displayName(Component.text("Fire Strike Cannon", NamedTextColor.RED));
+        meta.displayName(Component.text("Flamethrower Cannon", NamedTextColor.WHITE));
         meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
         rod.setItemMeta(meta);
         p.getInventory().addItem(rod);
