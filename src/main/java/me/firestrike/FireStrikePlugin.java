@@ -71,7 +71,7 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
     @EventHandler
 public void onHit(org.bukkit.event.entity.EntityDamageByEntityEvent e) {
     if (e.getDamager().getScoreboardTags().contains("firestrike")) {
-        e.setDamage(14);
+        e.setDamage(35);
     }
 }
 
