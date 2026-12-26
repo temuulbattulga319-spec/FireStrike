@@ -68,6 +68,12 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
         cooldowns.put(p.getUniqueId(), now + getConfig().getLong("cooldown-seconds") * 1000);
         strike(hit.getHitPosition().toLocation(p.getWorld()));
     }
+    @EventHandler
+public void onHit(org.bukkit.event.entity.EntityDamageByEntityEvent e) {
+    if (e.getDamager().getScoreboardTags().contains("firestrike")) {
+        e.setDamage(14);
+    }
+}
 
     private void strike(Location target) {
         int waves = getConfig().getInt("waves");
@@ -92,6 +98,7 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
                         f.setDirection(new Vector(0, -1, 0));
                         f.setVelocity(new Vector(0, -speed, 0));
                         f.setIsIncendiary(true);
+                        f.addScoreboardTag("firestrike");
                     });
                 }
                 world.playSound(target, Sound.ITEM_FIRECHARGE_USE, 3f, 1f);
