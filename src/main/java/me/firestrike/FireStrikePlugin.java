@@ -78,7 +78,7 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
         if (!(e.getHitEntity() instanceof org.bukkit.entity.LivingEntity target)) return;
         e.setCancelled(true);
         e.getEntity().remove();
-        target.damage(50, org.bukkit.damage.DamageSource
+        target.damage(45, org.bukkit.damage.DamageSource
                 .builder(org.bukkit.damage.DamageType.ARROW).build());
     }
 
@@ -97,7 +97,7 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
                 double angle = Math.PI * 2 * i / perRing;
                 Vector dir = new Vector(Math.cos(angle) * dist, -height, Math.sin(angle) * dist).normalize();
                 world.spawn(start, SmallFireball.class, f -> {
-                    f.setDirection(dir);
+                    f.setAcceleration(dir.clone().multiply(speed / 19));
                     f.setVelocity(dir.clone().multiply(speed));
                     f.setIsIncendiary(true);
                     f.addScoreboardTag("firestrike");
