@@ -66,7 +66,11 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
             return;
         }
         cooldowns.put(p.getUniqueId(), now + getConfig().getLong("cooldown-seconds") * 1000);
-        strike(hit.getHitPosition().toLocation(p.getWorld()));
+        Location spot = hit.getHitPosition().toLocation(p.getWorld());
+        for (int i = 0; i < getConfig().getInt("repeat", 1); i++) {
+            getServer().getScheduler().runTaskLater(this, () -> strike(spot),
+                    i * getConfig().getLong("repeat-delay", 20));
+        }
     }
     @EventHandler
     public void onHit(org.bukkit.event.entity.ProjectileHitEvent e) {
