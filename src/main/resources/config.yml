@@ -1,0 +1,7 @@
+range: 150        # how far you can aim
+height: 40        # spawn height above target
+waves: 20
+per-wave: 30
+radius: 8
+speed: 1.2
+cooldown-seconds: 5

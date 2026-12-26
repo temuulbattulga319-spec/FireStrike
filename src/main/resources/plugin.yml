@@ -1,0 +1,11 @@
+name: FireStrike
+version: "1.0"
+main: me.firestrike.FireStrikePlugin
+api-version: "1.21.11"
+commands:
+  firestrike:
+    description: Get the fire strike rod
+    permission: firestrike.use
+permissions:
+  firestrike.use:
+    default: op
