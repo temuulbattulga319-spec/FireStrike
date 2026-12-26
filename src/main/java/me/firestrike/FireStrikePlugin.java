@@ -69,11 +69,14 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
         strike(hit.getHitPosition().toLocation(p.getWorld()));
     }
     @EventHandler
-public void onHit(org.bukkit.event.entity.EntityDamageByEntityEvent e) {
-    if (e.getDamager().getScoreboardTags().contains("firestrike")) {
-        e.setDamage(35);
+    public void onHit(org.bukkit.event.entity.ProjectileHitEvent e) {
+        if (!e.getEntity().getScoreboardTags().contains("firestrike")) return;
+        if (!(e.getHitEntity() instanceof org.bukkit.entity.LivingEntity target)) return;
+        e.setCancelled(true);
+        e.getEntity().remove();
+        target.damage(35, org.bukkit.damage.DamageSource
+                .builder(org.bukkit.damage.DamageType.ARROW).build());
     }
-}
 
     private void strike(Location target) {
         int waves = getConfig().getInt("waves");
