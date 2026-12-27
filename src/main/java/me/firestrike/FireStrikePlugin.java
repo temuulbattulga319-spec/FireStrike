@@ -101,10 +101,14 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onHit(ProjectileHitEvent e) {
         if (!e.getEntity().getScoreboardTags().contains("firestrike")) return;
-        if (!(e.getHitEntity() instanceof LivingEntity target)) return;
         e.setCancelled(true);
+        Location at = e.getEntity().getLocation();
         e.getEntity().remove();
-        target.damage(40, DamageSource.builder(DamageType.ARROW).build());
+        if (e.getHitEntity() instanceof LivingEntity target) {
+            target.damage(35, DamageSource.builder(DamageType.ARROW).build());
+        } else if (e.getHitBlock() != null) {
+            at.getWorld().createExplosion(at, 1f, true, true);
+        }
     }
 
     private void strike(Location target) {
@@ -114,7 +118,7 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
         World world = target.getWorld();
         Location start = target.clone().add(0, height, 0);
         int rings = 10;
-        int perRing = 100;
+        int perRing = 20;
 
         for (int ring = 1; ring <= rings; ring++) {
             double dist = radius * ring / rings;
