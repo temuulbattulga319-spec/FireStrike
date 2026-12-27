@@ -4,8 +4,9 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.command.*;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.SmallFireball;
 import org.bukkit.event.*;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -13,12 +14,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.potion.PotionType;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class FireStrikePlugin extends JavaPlugin implements Listener {
     private final Map<UUID, Long> cooldowns = new HashMap<>();
@@ -72,15 +72,6 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
                     i * getConfig().getLong("repeat-delay", 20));
         }
     }
-    @EventHandler
-    public void onHit(org.bukkit.event.entity.ProjectileHitEvent e) {
-        if (!e.getEntity().getScoreboardTags().contains("firestrike")) return;
-        if (!(e.getHitEntity() instanceof org.bukkit.entity.LivingEntity target)) return;
-        e.setCancelled(true);
-        e.getEntity().remove();
-        target.damage(45, org.bukkit.damage.DamageSource
-                .builder(org.bukkit.damage.DamageType.ARROW).build());
-    }
 
     private void strike(Location target) {
         double radius = getConfig().getDouble("radius");
@@ -96,14 +87,15 @@ public class FireStrikePlugin extends JavaPlugin implements Listener {
             for (int i = 0; i < perRing; i++) {
                 double angle = Math.PI * 2 * i / perRing;
                 Vector dir = new Vector(Math.cos(angle) * dist, -height, Math.sin(angle) * dist).normalize();
-                world.spawn(start, SmallFireball.class, f -> {
-                    f.setAcceleration(dir.clone().multiply(speed / 19));
-                    f.setVelocity(dir.clone().multiply(speed));
-                    f.setIsIncendiary(true);
-                    f.addScoreboardTag("firestrike");
+                world.spawn(start, Arrow.class, a -> {
+                    a.setBasePotionType(PotionType.STRONG_HARMING);
+                    a.setGravity(false);
+                    a.setVelocity(dir.clone().multiply(speed));
+                    a.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
+                    getServer().getScheduler().runTaskLater(this, a::remove, 400);
                 });
             }
         }
-        world.playSound(target, Sound.ITEM_FIRECHARGE_USE, 3f, 1f);
+        world.playSound(target, Sound.ENTITY_ARROW_SHOOT, 3f, 1f);
     }
 }
